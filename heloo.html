@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pixel Valentine Story</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+        
+        body {
+            font-family: 'Press Start 2P', cursive;
+            background: #0a0a2a;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+            touch-action: manipulation;
+            padding: 10px;
+        }
+        
+        .gameboy-container {
+            width: 100%;
+            max-width: 400px;
+            background: #d4af37;
+            border: 20px solid #8b4513;
+            border-radius: 20px;
+            position: relative;
+            box-shadow: 
+                0 0 0 8px #c19a6b,
+                0 0 0 16px #8b4513,
+                0 30px 60px rgba(0,0,0,0.5);
+        }
+        
+        .gameboy-screen {
+            background: #9bbc0f;
+            border: 12px solid #0f380f;
+            margin: 20px;
+            padding: 15px;
+            border-radius: 5px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .screen-inner {
+            background: #8bac0f;
+            border: 4px solid #306230;
+            padding: 10px;
+            min-height: 300px;
+            position: relative;
+        }
+        
+        .screen-content {
+            position: relative;
+            z-index: 2;
+        }
+        
+        /* Pixel scanlines effect */
+        .screen-inner::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                to bottom,
+                transparent 50%,
+                rgba(0,0,0,0.1) 50%
+            );
+            background-size: 100% 4px;
+            z-index: 1;
+            pointer-events: none;
+        }
+        
+        .page {
+            display: none;
+            animation: pageTurn 0.5s steps(2);
+        }
+        
+        .page.active {
+            display: block;
+        }
+        
+        @keyframes pageTurn {
+            0% { opacity: 0; transform: translateX(-20px); }
+            100% { opacity: 1; transform: translateX(0); }
+        }
+        
+        .pixel-title {
+            font-size: 16px;
+            color: #0f380f;
+            text-shadow: 2px 2px 0 #8bac0f;
+            margin-bottom: 15px;
+            line-height: 1.4;
+            text-align: center;
+        }
+        
+        .scene-art {
+            width: 160px;
+            height: 120px;
+            margin: 15px auto;
+            border: 4px solid #0f380f;
+            background: #306230;
+            position: relative;
+            image-rendering: pixelated;
+        }
+        
+        .dialog-box {
+            background: #0f380f;
+            border: 4px solid #8bac0f;
+            padding: 15px;
+            margin: 15px 0;
+            color: #9bbc0f;
+            font-size: 10px;
+            line-height: 1.4;
+            min-height: 80px;
+        }
+        
+        .dialog-text {
+            margin-bottom: 10px;
+        }
+        
+        .character-name {
+            color: #d4af37;
+            font-weight: bold;
+        }
+        
+        .choice-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 15px;
+        }
+        
+        .pixel-btn {
+            background: #0f380f;
+            color: #9bbc0f;
+            border: none;
+            padding: 10px;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 10px;
+            cursor: pointer;
+            border: 3px solid #8bac0f;
+            text-align: left;
+            position: relative;
+            transition: all 0.1s;
+            min-height: 40px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .pixel-btn:active {
+            background: #306230;
+            transform: translateY(2px);
+        }
+        
+        .btn-arrow {
+            margin-left: auto;
+            color: #d4af37;
+            font-size: 12px;
+        }
+        
+        .mini-game-container {
+            margin: 15px 0;
+            padding: 10px;
+            background: #0f380f;
+            border: 3px solid #8bac0f;
+        }
+        
+        /* Mini-game: Tap the hearts */
+        .hearts-game {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 5px;
+            padding: 10px;
+        }
+        
+        .heart-tile {
+            width: 40px;
+            height: 40px;
+            background: #306230;
+            border: 2px solid #8bac0f;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .heart-tile:active {
+            background: #d4af37;
+            transform: scale(0.9);
+        }
+        
+        .heart-tile.found {
+            background: #ff4d7a;
+            animation: heartPop 0.3s;
+        }
+        
+        @keyframes heartPop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+        
+        /* Mini-game: Memory match */
+        .memory-game {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 5px;
+            padding: 10px;
+        }
+        
+        .memory-tile {
+            width: 40px;
+            height: 40px;
+            background: #0f380f;
+            border: 2px solid #306230;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 16px;
+            color: #9bbc0f;
+        }
+        
+        .memory-tile.flipped {
+            background: #8bac0f;
+            color: #0f380f;
+        }
+        
+        .memory-tile.matched {
+            background: #d4af37;
+            border-color: #ff4d7a;
+        }
+        
+        /* Mini-game: Rhythm tap */
+        .rhythm-game {
+            height: 80px;
+            position: relative;
+            border: 2px solid #306230;
+            margin: 10px 0;
+            overflow: hidden;
+        }
+        
+        .rhythm-line {
+            position: absolute;
+            width: 100%;
+            height: 2px;
+            background: #ff4d7a;
+            top: 50%;
+            left: 0;
+        }
+        
+        .rhythm-note {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: #d4af37;
+            border: 2px solid #ff4d7a;
+            border-radius: 50%;
+            top: 40px;
+            cursor: pointer;
+        }
+        
+        /* Game Boy buttons */
+        .gameboy-controls {
+            display: flex;
+            justify-content: space-between;
+            padding: 20px;
+            margin-top: 10px;
+        }
+        
+        .d-pad {
+            width: 100px;
+            height: 100px;
+            position: relative;
+        }
+        
+        .d-pad-center {
+            width: 40px;
+            height: 40px;
+            background: #8b4513;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+        }
+        
+        .d-pad-btn {
+            position: absolute;
+            width: 40px;
+            height: 20px;
+            background: #8b4513;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .d-up { top: 0; left: 30px; }
+        .d-down { bottom: 0; left: 30px; }
+        .d-left { top: 30px; left: 0; }
+        .d-right { top: 30px; right: 0; }
+        
+        .ab-buttons {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+        
+        .action-btn {
+            width: 60px;
+            height: 60px;
+            background: #ff4d7a;
+            border: 8px solid #8b4513;
+            border-radius: 50%;
+            color: white;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.3);
+        }
+        
+        .b-btn {
+            background: #4CAF50;
+        }
+        
+        /* Funny No Button Effects */
+        .no-btn-running {
+            animation: pixelRun 0.5s steps(4) forwards !important;
+        }
+        
+        @keyframes pixelRun {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(100px); opacity: 0; }
+        }
+        
+        .no-btn-glitch {
+            animation: pixelGlitch 0.3s steps(2) infinite !important;
+        }
+        
+        @keyframes pixelGlitch {
+            0%, 100% { transform: translateX(0); }
+            50% { transform: translateX(4px); }
+        }
+        
+        /* Progress bar */
+        .story-progress {
+            display: flex;
+            justify-content: center;
+            gap: 5px;
+            margin-top: 15px;
+        }
+        
+        .progress-dot {
+            width: 8px;
+            height: 8px;
+            background: #306230;
+            border: 2px solid #0f380f;
+        }
+        
+        .progress-dot.active {
+            background: #d4af37;
+            border-color: #ff4d7a;
+        }
+        
+        /* Celebration */
+        .pixel-confetti {
+            position: absolute;
+            font-size: 16px;
+            pointer-events: none;
+            z-index: 10;
+            animation: pixelFall 2s linear forwards;
+        }
+        
+        @keyframes pixelFall {
+            0% {
+                transform: translateY(-100px) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        /* Mobile optimizations */
+        @media (max-width: 500px) {
+            .gameboy-container {
+                border-width: 15px;
+            }
+            
+            .gameboy-screen {
+                margin: 15px;
+                padding: 10px;
+            }
+            
+            .pixel-title {
+                font-size: 14px;
+            }
+            
+            .dialog-box {
+                font-size: 9px;
+                padding: 10px;
+            }
+        }
+        
+        @media (max-height: 700px) {
+            .gameboy-container {
+                transform: scale(0.9);
+            }
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="gameboy-container">
+        <div class="gameboy-screen">
+            <div class="screen-inner">
+                <div class="screen-content">
+                    <!-- Page 1: Title Screen -->
+                    <div class="page active" id="page1">
+                        <div class="pixel-title">PIXEL VALENTINE<br>STORYBOOK</div>
+                        <div class="scene-art" id="titleArt"></div>
+                        <div class="dialog-box">
+                            <div class="dialog-text">
+                                PRINCESS <span class="character-name">YAONGSENTI</span><br>
+                                YOUR VALENTINE'S STORY AWAITS!
+                            </div>
+                        </div>
+                        <div class="choice-buttons">
+                            <button class="pixel-btn" onclick="goToPage(2)">
+                                START ADVENTURE <span class="btn-arrow">▶</span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Page 2: Meeting Story -->
+                    <div class="page" id="page2">
+                        <div class="pixel-title">CHAPTER 1: THE MEETING</div>
+                        <div class="scene-art" id="scene1"></div>
+                        <div class="dialog-box">
+                            <div class="dialog-text">
+                                <span class="character-name">YAONGSENTI:</span> Who's there?<br>
+                                <span class="character-name">YIMOAKOK:</span> Just someone who thinks you're amazing!
+                            </div>
+                        </div>
+                        <div class="mini-game-container">
+                            <div class="pixel-title" style="font-size: 12px;">MINI-GAME: FIND THE HEARTS</div>
+                            <div class="hearts-game" id="heartsGame1"></div>
+                        </div>
+                        <div class="choice-buttons">
+                            <button class="pixel-btn" onclick="completeMiniGame(1)">
+                                TAP ALL HEARTS TO CONTINUE <span class="btn-arrow">💖</span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Page 3: Memory Game -->
+                    <div class="page" id="page3">
+                        <div class="pixel-title">CHAPTER 2: OUR MEMORIES</div>
+                        <div class="scene-art" id="scene2"></div>
+                        <div class="dialog-box">
+                            <div class="dialog-text">
+                                Every moment with you is special.<br>
+                                Can you match our favorite memories?
+                            </div>
+                        </div>
+                        <div class="mini-game-container">
+                            <div class="pixel-title" style="font-size: 12px;">MINI-GAME: MEMORY MATCH</div>
+                            <div class="memory-game" id="memoryGame"></div>
+                        </div>
+                        <div class="choice-buttons">
+                            <button class="pixel-btn" onclick="checkMemoryGame()" id="memoryCheckBtn" disabled>
+                                CHECK MATCHES <span class="btn-arrow">🔍</span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Page 4: Rhythm Game -->
+                    <div class="page" id="page4">
+                        <div class="pixel-title">CHAPTER 3: OUR SONG</div>
+                        <div class="scene-art" id="scene3"></div>
+                        <div class="dialog-box">
+                            <div class="dialog-text">
+                                Our hearts beat in rhythm.<br>
+                                Tap the notes to our special tune!
+                            </div>
+                        </div>
+                        <div class="mini-game-container">
+                            <div class="pixel-title" style="font-size: 12px;">MINI-GAME: RHYTHM TAP</div>
+                            <div class="rhythm-game" id="rhythmGame">
+                                <div class="rhythm-line"></div>
+                                <!-- Notes added by JavaScript -->
+                            </div>
+                        </div>
+                        <div class="choice-buttons">
+                            <button class="pixel-btn" onclick="startRhythmGame()" id="rhythmStartBtn">
+                                START RHYTHM <span class="btn-arrow">🎵</span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Page 5: Final Proposal -->
+                    <div class="page" id="page5">
+                        <div class="pixel-title">FINAL CHAPTER</div>
+                        <div class="scene-art" id="scene4"></div>
+                        <div class="dialog-box">
+                            <div class="dialog-text">
+                                <span class="character-name">YIMOAKOK:</span> After all these adventures together...<br>
+                                Every moment, every laugh, every memory...<br><br>
+                                <span class="character-name" style="color:#ff4d7a">YAONGSENTI,</span><br>
+                                WILL YOU BE MY VALENTINE?
+                            </div>
+                        </div>
+                        <div class="choice-buttons">
+                            <button class="pixel-btn yes-btn" onclick="acceptProposal()" style="background:#306230; border-color:#4CAF50;">
+                                YES! 💖 <span class="btn-arrow">✅</span>
+                            </button>
+                            <button class="pixel-btn no-btn" id="finalNoBtn" onclick="funnyNoButton()" style="background:#0f380f; border-color:#ff4757;">
+                                NO 👎 <span class="btn-arrow">❌</span>
+                            </button>
+                        </div>
+                        <div class="dialog-box" id="funnyResponse" style="display: none; margin-top: 10px; font-size: 9px;">
+                            <!-- Funny responses appear here -->
+                        </div>
+                    </div>
+                    
+                    <!-- Page 6: Happy Ending -->
+                    <div class="page" id="page6">
+                        <div class="pixel-title">THE END 🎉</div>
+                        <div class="scene-art" id="scene5"></div>
+                        <div class="dialog-box">
+                            <div class="dialog-text">
+                                <span class="character-name">YAONGSENTI & YIMOAKOK</span><br>
+                                VALENTINE'S DAY SAVED!<br><br>
+                                And they lived happily ever after...<br>
+                                The perfect pixel couple! 💕
+                            </div>
+                        </div>
+                        <div class="choice-buttons">
+                            <button class="pixel-btn" onclick="restartStory()">
+                                PLAY AGAIN <span class="btn-arrow">🔄</span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="story-progress" id="progressDots">
+                        <!-- Progress dots added by JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="gameboy-controls">
+            <div class="d-pad">
+                <div class="d-pad-center"></div>
+                <button class="d-pad-btn d-up" ontouchstart="dPadUp()"></button>
+                <button class="d-pad-btn d-down" ontouchstart="dPadDown()"></button>
+                <button class="d-pad-btn d-left" ontouchstart="dPadLeft()"></button>
+                <button class="d-pad-btn d-right" ontouchstart="dPadRight()"></button>
+            </div>
+            
+            <div class="ab-buttons">
+                <button class="action-btn b-btn" ontouchstart="bButton()">B</button>
+                <button class="action-btn" ontouchstart="aButton()">A</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ========== STORY STATE ==========
+        let currentPage = 1;
+        let heartsFound = 0;
+        let memoryMatches = 0;
+        let rhythmScore = 0;
+        let noClickCount = 0;
+        
+        // ========== INITIALIZE ==========
+        function initializeStory() {
+            createProgressDots();
+            drawPixelScenes();
+            setupHeartsGame();
+            setupMemoryGame();
+        }
+        
+        // Create progress dots
+        function createProgressDots() {
+            const container = document.getElementById('progressDots');
+            container.innerHTML = '';
+            
+            for (let i = 1; i <= 6; i++) {
+                const dot = document.createElement('div');
+                dot.className = 'progress-dot';
+                if (i === currentPage) dot.classList.add('active');
+                container.appendChild(dot);
+            }
+        }
+        
+        // Draw pixel art scenes
+        function drawPixelScenes() {
+            const scenes = [
+                'titleArt', 'scene1', 'scene2', 'scene3', 'scene4', 'scene5'
+            ];
+            
+            scenes.forEach((sceneId, index) => {
+                const canvas = document.createElement('canvas');
+                canvas.width = 152;
+                canvas.height = 112;
+                const ctx = canvas.getContext('2d');
+                
+                // Draw different scenes
+                switch(index) {
+                    case 0: // Title
+                        drawTitleScene(ctx);
+                        break;
+                    case 1: // Meeting
+                        drawMeetingScene(ctx);
+                        break;
+                    case 2: // Memories
+                        drawMemoryScene(ctx);
+                        break;
+                    case 3: // Rhythm
+                        drawRhythmScene(ctx);
+                        break;
+                    case 4: // Proposal
+                        drawProposalScene(ctx);
+                        break;
+                    case 5: // Ending
+                        drawEndingScene(ctx);
+                        break;
+                }
+                
+                document.getElementById(sceneId).appendChild(canvas);
+            });
+        }
+        
+        // Pixel drawing functions
+        function drawTitleScene(ctx) {
+            // Draw princess
+            drawPixelRect(ctx, 60, 40, 32, 48, '#ff85a2'); // Dress
+            drawPixelRect(ctx, 68, 24, 16, 16, '#ffd1dc'); // Face
+            drawPixelRect(ctx, 64, 16, 24, 8, '#8b4513'); // Hair
+            drawPixelRect(ctx, 72, 8, 8, 8, '#ffd700'); // Crown
+            
+            // Draw heart
+            drawPixelHeart(ctx, 100, 80, 24);
+        }
+        
+        function drawMeetingScene(ctx) {
+            // Draw two characters meeting
+            drawPixelRect(ctx, 40, 40, 24, 36, '#ff85a2'); // Princess
+            drawPixelRect(ctx, 88, 40, 24, 36, '#4CAF50'); // Prince
+            
+            // Draw speech bubble
+            drawPixelRect(ctx, 30, 20, 40, 16, '#ffffff');
+            drawPixelRect(ctx, 94, 20, 40, 16, '#ffffff');
+        }
+        
+        function drawMemoryScene(ctx) {
+            // Draw photo album
+            drawPixelRect(ctx, 40, 30, 72, 60, '#8b4513');
+            drawPixelRect(ctx, 44, 34, 64, 52, '#d4af37');
+            
+            // Draw small hearts inside
+            for (let i = 0; i < 4; i++) {
+                drawPixelHeart(ctx, 60 + (i * 24), 60, 12);
+            }
+        }
+        
+        function drawRhythmScene(ctx) {
+            // Draw music notes
+            for (let i = 0; i < 5; i++) {
+                drawPixelRect(ctx, 40 + (i * 24), 40, 16, 4, '#d4af37'); // Note body
+                drawPixelRect(ctx, 52 + (i * 24), 36, 4, 12, '#d4af37'); // Note stem
+                drawPixelRect(ctx, 40 + (i * 24), 28, 8, 8, '#ff4d7a'); // Note head
+            }
+        }
+        
+        function drawProposalScene(ctx) {
+            // Draw kneeling proposal
+            drawPixelRect(ctx, 56, 40, 24, 36, '#4CAF50'); // Kneeling prince
+            drawPixelRect(ctx, 72, 60, 16, 16, '#ff4d7a'); // Heart box
+            
+            // Draw princess
+            drawPixelRect(ctx, 80, 20, 24, 36, '#ff85a2');
+        }
+        
+        function drawEndingScene(ctx) {
+            // Draw couple together
+            drawPixelRect(ctx, 40, 40, 24, 36, '#ff85a2'); // Princess
+            drawPixelRect(ctx, 88, 40, 24, 36, '#4CAF50'); // Prince
+            
+            // Draw big heart between them
+            drawPixelHeart(ctx, 76, 60, 32);
+        }
+        
+        function drawPixelRect(ctx, x, y, w, h, color) {
+            ctx.fillStyle = color;
+            ctx.fillRect(x, y, w, h);
+        }
+        
+        function drawPixelHeart(ctx, x, y, size) {
+            ctx.fillStyle = '#ff4d7a';
+            
+            // Simple pixel heart shape
+            const centerX = x - size/2;
+            const centerY = y - size/2;
+            
+            // Top row
+            ctx.fillRect(centerX + size/4, centerY, size/2, size/4);
+            
+            // Middle rows
+            ctx.fillRect(centerX + size/8, centerY + size/4, size*3/4, size/4);
+            ctx.fillRect(centerX, centerY + size/2, size, size/4);
+            
+            // Bottom row
+            ctx.fillRect(centerX + size/4, centerY + size*3/4, size/2, size/4);
+        }
+        
+        // ========== MINI-GAMES ==========
+        
+        // Hearts Game (Page 2)
+        function setupHeartsGame() {
+            const container = document.getElementById('heartsGame1');
+            container.innerHTML = '';
+            
+            // Create 4x4 grid
+            for (let i = 0; i < 16; i++) {
+                const tile = document.createElement('div');
+                tile.className = 'heart-tile';
+                
+                // Randomly assign hearts (5 of them)
+                if (i < 5) {
+                    tile.textContent = '💖';
+                }
+                
+                tile.addEventListener('click', function() {
+                    if (!this.classList.contains('found')) {
+                        this.classList.add('found');
+                        heartsFound++;
+                        
+                        if (heartsFound >= 5) {
+                            setTimeout(() => {
+                                goToPage(3);
+                            }, 1000);
+                        }
+                    }
+                });
+                
+                container.appendChild(tile);
+            }
+            
+            // Shuffle tiles (Fisher-Yates style for DOM children)
+            for (let i = container.children.length; i > 0; i--) {
+                container.appendChild(container.children[Math.random() * i | 0]);
+            }
+        }
+        
+        // Memory Game (Page 3)
+        function setupMemoryGame() {
+            const container = document.getElementById('memoryGame');
+            container.innerHTML = '';
+            
+            const symbols = ['💖', '✨', '🎮', '👑', '⭐', '🎁', '💕', '🎉'];
+            const pairs = [...symbols, ...symbols];
+            
+            // Shuffle
+            pairs.sort(() => Math.random() - 0.5);
+            
+            let firstCard = null;
+            let secondCard = null;
+            let lockBoard = false;
+            
+            pairs.forEach((symbol, index) => {
+                const tile = document.createElement('div');
+                tile.className = 'memory-tile';
+                tile.dataset.symbol = symbol;
+                tile.dataset.index = index;
+                
+                tile.addEventListener('click', function() {
+                    if (lockBoard || this.classList.contains('flipped') || this.classList.contains('matched')) {
+                        return;
+                    }
+                    
+                    this.textContent = this.dataset.symbol;
+                    this.classList.add('flipped');
+                    
+                    if (!firstCard) {
+                        firstCard = this;
+                    } else {
+                        secondCard = this;
+                        lockBoard = true;
+                        
+                        if (firstCard.dataset.symbol === secondCard.dataset.symbol) {
+                            setTimeout(() => {
+                                firstCard.classList.add('matched');
+                                secondCard.classList.add('matched');
+                                firstCard = null;
+                                secondCard = null;
+                                lockBoard = false;
+                                
+                                memoryMatches++;
+                                if (memoryMatches === 8) {
+                                    document.getElementById('memoryCheckBtn').disabled = false;
+                                }
+                            }, 500);
+                        } else {
+                            setTimeout(() => {
+                                firstCard.textContent = '';
+                                secondCard.textContent = '';
+                                firstCard.classList.remove('flipped');
+                                secondCard.classList.remove('flipped');
+                                firstCard = null;
+                                secondCard = null;
+                                lockBoard = false;
+                            }, 1000);
+                        }
+                    }
+                });
+                
+                container.appendChild(tile);
+            });
+        }
+        
+        function checkMemoryGame() {
+            if (memoryMatches === 8) {
+                goToPage(4);
+            }
+        }
+        
+        // Rhythm Game (Page 4)
+        let rhythmNotes = [];
+        let rhythmGameActive = false;
+        
+        function startRhythmGame() {
+            const game = document.getElementById('rhythmGame');
+            game.innerHTML = '<div class="rhythm-line"></div>';
+            rhythmNotes = [];
+            rhythmScore = 0;
+            rhythmGameActive = true;
+            
+            // Create falling notes
+            for (let i = 0; i < 8; i++) {
+                setTimeout(() => {
+                    if (!rhythmGameActive) return;
+                    
+                    const note = document.createElement('div');
+                    note.className = 'rhythm-note';
+                    note.style.left = (20 + (i % 4) * 25) + '%';
+                    note.textContent = '♪';
+                    
+                    note.addEventListener('click', function() {
+                        if (rhythmGameActive) {
+                            this.style.background = '#4CAF50';
+                            rhythmScore++;
+                            setTimeout(() => this.remove(), 200);
+                            
+                            if (rhythmScore >= 8) {
+                                rhythmGameActive = false;
+                                setTimeout(() => goToPage(5), 1000);
+                            }
+                        }
+                    });
+                    
+                    game.appendChild(note);
+                    rhythmNotes.push(note);
+                    
+                    // Auto-remove if not clicked
+                    setTimeout(() => {
+                        if (note.parentNode && rhythmGameActive) {
+                            note.remove();
+                        }
+                    }, 2000);
+                    
+                }, i * 800);
+            }
+            
+            // Auto-advance after all notes
+            setTimeout(() => {
+                if (rhythmGameActive) {
+                    rhythmGameActive = false;
+                    if (rhythmScore >= 5) {
+                        goToPage(5);
+                    } else {
+                        startRhythmGame(); // Restart
+                    }
+                }
+            }, 10000);
+        }
+        
+        // ========== STORY NAVIGATION ==========
+        function goToPage(pageNumber) {
+            currentPage = pageNumber;
+            
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            
+            // Show current page
+            document.getElementById('page' + pageNumber).classList.add('active');
+            
+            // Update progress dots
+            document.querySelectorAll('.progress-dot').forEach((dot, index) => {
+                dot.classList.toggle('active', index + 1 === currentPage);
+            });
+            
+            // Play page turn sound
+            playPageSound();
+        }
+        
+        function completeMiniGame(gameNumber) {
+            if (gameNumber === 1 && heartsFound >= 5) {
+                goToPage(3);
+            }
+        }
+        
+        // ========== FUNNY NO BUTTON ==========
+        function funnyNoButton() {
+            noClickCount++;
+            const noBtn = document.getElementById('finalNoBtn');
+            const responseBox = document.getElementById('funnyResponse');
+            
+            const funnyResponses = [
+                "GAME OVER? Just kidding! Try YES!",
+                "ERROR: That's not the right answer!",
+                "The princess demands a YES!",
+                "System override: Choosing YES for you!",
+                "Final warning: Next click forces YES!"
+            ];
+            
+            // Apply random effect
+            const effects = ['no-btn-running', 'no-btn-glitch'];
+            const effect = effects[Math.floor(Math.random() * effects.length)];
+            
+            noBtn.classList.add(effect);
+            responseBox.textContent = funnyResponses[Math.min(noClickCount - 1, funnyResponses.length - 1)];
+            responseBox.style.display = 'block';
+            
+            // Play error sound
+            playErrorSound();
+            
+            setTimeout(() => {
+                noBtn.classList.remove('no-btn-running', 'no-btn-glitch');
+                
+                // Move button randomly
+                if (noClickCount > 2) {
+                    noBtn.style.position = 'absolute';
+                    noBtn.style.left = (Math.random() * 60 + 20) + '%';
+                    noBtn.style.top = (Math.random() * 30 + 60) + '%';
+                }
+            }, 500);
+            
+            // Force YES after 3 clicks
+            if (noClickCount >= 3) {
+                setTimeout(() => {
+                    responseBox.textContent = "Alright alright... clicking YES for you! 💖";
+                    setTimeout(() => acceptProposal(), 1500);
+                }, 1000);
+            }
+        }
+        
+        function acceptProposal() {
+            goToPage(6);
+            createPixelConfetti();
+            playVictorySound();
+        }
+        
+        function restartStory() {
+            currentPage = 1;
+            heartsFound = 0;
+            memoryMatches = 0;
+            rhythmScore = 0;
+            noClickCount = 0;
+            
+            // Reset games
+            setupHeartsGame();
+            setupMemoryGame();
+            
+            // Reset button position
+            const noBtn = document.getElementById('finalNoBtn');
+            noBtn.style.position = '';
+            noBtn.style.left = '';
+            noBtn.style.top = '';
+            
+            // Hide funny response
+            document.getElementById('funnyResponse').style.display = 'none';
+            
+            goToPage(1);
+        }
+        
+        // ========== GAME BOY CONTROLS ==========
+        function dPadUp() { playButtonSound(); }
+        function dPadDown() { playButtonSound(); }
+        function dPadLeft() { playButtonSound(); }
+        function dPadRight() { playButtonSound(); }
+        function aButton() { playButtonSound(); }
+        function bButton() { playButtonSound(); }
+        
+        // ========== EFFECTS ==========
+        function createPixelConfetti() {
+            const screen = document.querySelector('.screen-inner');
+            const emojis = ['💖', '💕', '💘', '✨', '🎉', '⭐'];
+            
+            for (let i = 0; i < 30; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'pixel-confetti';
+                    confetti.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                    confetti.style.left = (Math.random() * 100) + '%';
+                    confetti.style.color = ['#ff4d7a', '#4CAF50', '#d4af37'][Math.floor(Math.random() * 3)];
+                    
+                    screen.appendChild(confetti);
+                    
+                    setTimeout(() => confetti.remove(), 2000);
+                }, i * 100);
+            }
+        }
+        
+        // ========== SOUNDS ==========
+        function playPageSound() {
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.value = 523.25;
+                oscillator.type = 'sine';
+                
+                gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.1);
+            } catch (e) {
+                // Audio not supported
+            }
+        }
+        
+        function playButtonSound() {
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.value = 261.63;
+                oscillator.type = 'square';
+                
+                gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.05);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.05);
+            } catch (e) {
+                // Audio not supported
+            }
+        }
+        
+        function playErrorSound() {
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.value = 200;
+                oscillator.type = 'sawtooth';
+                
+                gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.2);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.2);
+            } catch (e) {
+                // Audio not supported
+            }
+        }
+        
+        function playVictorySound() {
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                
+                // Game Boy victory jingle
+                const notes = [523.25, 659.25, 783.99, 1046.50];
+                notes.forEach((freq, index) => {
+                    setTimeout(() => {
+                        const oscillator = audioContext.createOscillator();
+                        const gainNode = audioContext.createGain();
+                        
+                        oscillator.connect(gainNode);
+                        gainNode.connect(audioContext.destination);
+                        
+                        oscillator.frequency.value = freq;
+                        oscillator.type = 'square';
+                        
+                        gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+                        gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+                        
+                        oscillator.start(audioContext.currentTime);
+                        oscillator.stop(audioContext.currentTime + 0.3);
+                    }, index * 200);
+                });
+            } catch (e) {
+                // Audio not supported
+            }
+        }
+        
+        // ========== INITIALIZE ==========
+        window.onload = function() {
+            initializeStory();
+        };
+    </script>
+</body>
+</html>
